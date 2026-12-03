@@ -152,6 +152,9 @@ function createApp(options = {}) {
   const sessionSecret = options.sessionSecret || process.env.SESSION_SECRET;
   const appBaseUrl = options.baseUrl || process.env.BASE_URL || baseUrl;
   const appOrigin = new URL(appBaseUrl).origin;
+  const allowedOrigins = new Set([appOrigin]);
+  const deploymentUrl = options.vercelUrl || process.env.VERCEL_URL;
+  if (deploymentUrl) allowedOrigins.add(new URL(`https://${deploymentUrl}`).origin);
   const adminEmails = new Set(
     (options.adminEmails || process.env.ADMIN_EMAILS || "")
       .split(",")
@@ -205,7 +208,7 @@ function createApp(options = {}) {
     const origin = req.get("origin");
     if (!origin) return res.status(403).json({ error: "A same-origin request is required." });
     try {
-      if (new URL(origin).origin !== appOrigin) {
+      if (!allowedOrigins.has(new URL(origin).origin)) {
         return res.status(403).json({ error: "A same-origin request is required." });
       }
     } catch {

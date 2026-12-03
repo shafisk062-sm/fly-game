@@ -44,6 +44,7 @@ before(async () => {
   process.env.MONGODB_URI = mongoUri;
   process.env.SESSION_SECRET = sessionSecret;
   process.env.BASE_URL = appOrigin;
+  process.env.VERCEL_URL = "fly-game-preview.vercel.app";
   process.env.ADMIN_EMAILS = "owner@example.test";
   vercelApp = require("../server");
   createApp = vercelApp.createApp;
@@ -124,6 +125,22 @@ test("the Vercel app initializes before MongoDB connects", async () => {
   const response = await vercelResponsePromise;
   assert.equal(response.status, 200);
   assert.equal(response.body.user, null);
+});
+
+test("registration accepts the deployment origin but rejects unrelated origins", async () => {
+  const deploymentOrigin = await request(vercelApp)
+    .post("/auth/register")
+    .set("Origin", `https://${process.env.VERCEL_URL}`)
+    .send({});
+  assert.equal(deploymentOrigin.status, 400);
+  assert.match(deploymentOrigin.body.error, /full name/);
+
+  const unrelatedOrigin = await request(vercelApp)
+    .post("/auth/register")
+    .set("Origin", "https://unrelated.example")
+    .send({});
+  assert.equal(unrelatedOrigin.status, 403);
+  assert.match(unrelatedOrigin.body.error, /same-origin request/);
 });
 
 test("login rejects incorrect passwords, preserves sessions, and logout clears them", async () => {
