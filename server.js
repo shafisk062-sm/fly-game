@@ -15,8 +15,10 @@ const GameHistory = require("./models/GameHistory");
 const PasswordReset = require("./models/PasswordReset");
 
 const port = Number(process.env.PORT) || 8765;
-const host = process.env.HOST || "127.0.0.1";
-const baseUrl = process.env.BASE_URL || `http://127.0.0.1:${port}`;
+const host = process.env.HOST || "0.0.0.0";
+const baseUrl = process.env.BASE_URL || (process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : `http://127.0.0.1:${port}`);
 const production = process.env.NODE_ENV === "production";
 const passwordResetLifetimeMs = 60 * 60 * 1000;
 const passwordCost = 12;
@@ -39,7 +41,9 @@ function validateConfiguration(env = process.env) {
     throw new Error("SESSION_SECRET must contain at least 32 characters.");
   }
 
-  const appBaseUrl = new URL(env.BASE_URL || `http://127.0.0.1:${Number(env.PORT) || 8765}`);
+  const appBaseUrl = new URL(env.BASE_URL || (env.VERCEL_URL
+    ? `https://${env.VERCEL_URL}`
+    : `http://127.0.0.1:${Number(env.PORT) || 8765}`));
   if (!["http:", "https:"].includes(appBaseUrl.protocol)) {
     throw new Error("BASE_URL must use HTTP or HTTPS.");
   }
@@ -61,6 +65,34 @@ function validateConfiguration(env = process.env) {
 
 function asyncRoute(handler) {
   return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+}
+
+let databaseConnection;
+let databaseInitialization;
+
+async function ensureDatabaseReady(uri) {
+  if (mongoose.connection.readyState === 0) {
+    databaseConnection = null;
+    databaseInitialization = null;
+  }
+
+  if (mongoose.connection.readyState !== 1) {
+    if (!databaseConnection) {
+      databaseConnection = mongoose.connect(uri).catch(error => {
+        databaseConnection = null;
+        throw error;
+      });
+    }
+    await databaseConnection;
+  }
+
+  if (!databaseInitialization) {
+    databaseInitialization = Promise.all([User.init(), GameHistory.init(), PasswordReset.init()]).catch(error => {
+      databaseInitialization = null;
+      throw error;
+    });
+  }
+  await databaseInitialization;
 }
 
 function normalizeEmail(value) {
@@ -145,6 +177,10 @@ function createApp(options = {}) {
   if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use(express.json({ limit: "10kb" }));
+  app.use(asyncRoute(async (req, res, next) => {
+    await ensureDatabaseReady(mongoUri);
+    next();
+  }));
   app.use(session({
     name: "photoFly.sid",
     secret: sessionSecret,
@@ -225,16 +261,16 @@ function createApp(options = {}) {
   }
 
   const publicFiles = {
-    "/styles.css": "styles.css",
-    "/admin.css": "admin.css",
-    "/auth.js": "auth.js",
-    "/default-character.png": "default-character.png",
-    "/default-soundtrack.mp3": "default-soundtrack.mp3",
-    "/game-over-dialogue.mp3": "game-over-dialogue.mp3"
+    "/styles.css": "public/styles.css",
+    "/admin.css": "public/admin.css",
+    "/auth.js": "public/auth.js",
+    "/default-character.png": "public/default-character.png",
+    "/default-soundtrack.mp3": "public/default-soundtrack.mp3",
+    "/game-over-dialogue.mp3": "public/game-over-dialogue.mp3"
   };
 
   app.get("/favicon.ico", (req, res) => res.sendStatus(204));
-  app.get(["/", "/index.html"], (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+  app.get(["/", "/index.html"], (req, res) => res.sendFile(path.join(__dirname, "public/index.html")));
   for (const [route, filename] of Object.entries(publicFiles)) {
     app.get(route, (req, res) => {
       const filePath = path.join(__dirname, filename);
@@ -444,10 +480,7 @@ function createApp(options = {}) {
 
 async function startServer() {
   validateConfiguration();
-  await mongoose.connect(process.env.MONGODB_URI);
-  await User.init();
-  await GameHistory.init();
-  await PasswordReset.init();
+  await ensureDatabaseReady(process.env.MONGODB_URI);
   const app = createApp();
   const server = app.listen(port, host, () => {
     console.log(`Photo Fly Challenge is running at ${baseUrl}`);
