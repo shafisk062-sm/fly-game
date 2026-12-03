@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Photo Fly Challenge with email accounts and MongoDB scores",
-  "main": "server.js",
+  "main": "index.js",
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",

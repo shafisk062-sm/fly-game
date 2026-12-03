@@ -44,7 +44,7 @@ before(async () => {
   process.env.SESSION_SECRET = sessionSecret;
   process.env.BASE_URL = appOrigin;
   process.env.ADMIN_EMAILS = "owner@example.test";
-  vercelApp = createApp();
+  vercelApp = require("..");
   await mongoose.connection.asPromise();
   await Promise.all([User.init(), GameHistory.init(), PasswordReset.init()]);
   lastResetEmail = null;
