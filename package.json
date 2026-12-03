@@ -5,6 +5,7 @@
   "description": "Photo Fly Challenge with email accounts and MongoDB scores",
   "main": "server.js",
   "scripts": {
+    "dev": "node --watch server.js",
     "start": "node server.js",
     "test": "node --test"
   },

@@ -26,7 +26,7 @@ The app creates a `users` collection containing each user's name, normalized uni
 
 5. Add the email address(es) allowed to use `/admin` to `ADMIN_EMAILS`, separated by commas. An empty value denies all admin access.
 6. To enable **Forgot password**, configure all SMTP values: `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE` (`true` or `false`), `MAIL_USER`, `MAIL_PASSWORD`, and `MAIL_FROM`. Use the credentials or app password supplied by your email provider. If these values are left blank, registration and login work, while password reset returns a clear configuration error.
-7. Run `npm start` and open `http://127.0.0.1:8765`.
+7. Run `npm run dev` while developing, or `npm start` for a normal start, then open `http://127.0.0.1:8765`.
 
 Keep `.env` private; it is git-ignored. Never send database or SMTP credentials through chat. In production, set `NODE_ENV=production`, serve the site over HTTPS, and set `BASE_URL` to its public HTTPS origin. If TLS terminates at a trusted reverse proxy, set `TRUST_PROXY=1`.
 
