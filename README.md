@@ -2,7 +2,7 @@
 
 Photo Fly Challenge is a browser game with email-and-password accounts, MongoDB score history, and a protected admin dashboard. It does not use Google sign-in.
 
-The default soundtrack is served from `public/audio/bg-music.mp3` and starts after the player clicks **Start game**. The music upload control remains available. Only add media you have rights to distribute. The default character image and optional game-over audio are not included; add them as `public/default-character.png` and `public/game-over-dialogue.mp3`, or upload a photo through the game.
+The default character image is served from `public/images/default-player.webp` and is preloaded before a flight can start. The default soundtrack is served from `public/audio/bg-music.mp3` and starts after the player clicks **Start game**. The music upload control remains available. The game-over track is served from `public/game-over-dialogue.mp3` and plays when a flight ends. Only add media you have rights to distribute; custom photos remain local to each player's browser.
 
 ## Configure MongoDB Atlas
 

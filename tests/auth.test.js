@@ -127,6 +127,20 @@ test("the default background soundtrack is served from its public URL", async ()
   assert.match(response.headers["content-type"], /^audio\/mpeg/);
 });
 
+test("the default character image is served from its public URL", async () => {
+  const response = await request(server).get("/images/default-player.webp");
+  assert.equal(response.status, 200, response.text);
+  assert.match(response.headers["content-type"], /^image\/webp/);
+});
+
+test("the game-over soundtrack is served from its public URL", async () => {
+  const availability = await request(server).head("/game-over-dialogue.mp3");
+  assert.equal(availability.status, 200);
+  const response = await request(server).get("/game-over-dialogue.mp3");
+  assert.equal(response.status, 200, response.text);
+  assert.match(response.headers["content-type"], /^audio\/mpeg/);
+});
+
 test("the Vercel app initializes before MongoDB connects", async () => {
   const response = await vercelResponsePromise;
   assert.equal(response.status, 200);

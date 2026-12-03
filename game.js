@@ -42,8 +42,9 @@
   let frame = 0;
   let groundOffset = 0;
   let cityOffset = 0;
+  const defaultCharacterUrl = "/images/default-player.webp";
   const defaultCharacter = new Image();
-  defaultCharacter.src = "default-character.png";
+  defaultCharacter.src = defaultCharacterUrl;
   let photo = defaultCharacter;
   let photoUrl = null;
   const defaultMusicUrl = "/audio/bg-music.mp3";
@@ -86,6 +87,19 @@
   function formatScore(value) {
     return String(value).padStart(3, "0");
   }
+
+  function updateStartAvailability() {
+    startButton.disabled = !(photo && photo.complete && photo.naturalWidth > 0);
+    if (!startButton.disabled && state === "home") setStatus("READY WHEN YOU ARE");
+  }
+
+  defaultCharacter.addEventListener("load", updateStartAvailability);
+  defaultCharacter.addEventListener("error", () => {
+    updateStartAvailability();
+    if (photo === defaultCharacter) setStatus("DEFAULT CHARACTER FAILED TO LOAD");
+    console.error("The default character image failed to load.", defaultCharacter.src);
+  });
+  updateStartAvailability();
 
   function updateBestLabels() {
     const best = formatScore(bestScore);
@@ -221,6 +235,10 @@
   function startGame() {
     if (!currentUser) {
       window.location.assign("/");
+      return;
+    }
+    if (!photo || !photo.complete || !photo.naturalWidth) {
+      setStatus("CHARACTER IMAGE IS NOT READY");
       return;
     }
     scoreSaveStatus.hidden = true;
@@ -414,11 +432,15 @@
     ctx.fillStyle = "#fff8d9";
     ctx.fillRect(-PLAYER_SIZE / 2, -PLAYER_SIZE / 2, PLAYER_SIZE, PLAYER_SIZE);
     if (photo && photo.complete && photo.naturalWidth) {
+      const imageSize = PLAYER_SIZE - 4;
+      const scale = Math.min(imageSize / photo.naturalWidth, imageSize / photo.naturalHeight);
+      const imageWidth = photo.naturalWidth * scale;
+      const imageHeight = photo.naturalHeight * scale;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(-PLAYER_SIZE / 2 + 2, -PLAYER_SIZE / 2 + 2, PLAYER_SIZE - 4, PLAYER_SIZE - 4);
+      ctx.rect(-imageSize / 2, -imageSize / 2, imageSize, imageSize);
       ctx.clip();
-      ctx.drawImage(photo, -PLAYER_SIZE / 2 + 2, -PLAYER_SIZE / 2 + 2, PLAYER_SIZE - 4, PLAYER_SIZE - 4);
+      ctx.drawImage(photo, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
       ctx.restore();
     } else {
       ctx.fillStyle = "#d59a70";
@@ -602,6 +624,7 @@
       photoPreview.src = photoUrl;
       photoPreview.hidden = false;
       defaultAvatar.hidden = true;
+      updateStartAvailability();
       document.getElementById("photoButtonText").textContent = "Change your photo";
       document.getElementById("removePhotoButton").hidden = false;
       photoInput.value = "";
@@ -618,9 +641,10 @@
     releaseUrl(photoUrl);
     photoUrl = null;
     photo = defaultCharacter;
-    photoPreview.src = "default-character.png";
+    photoPreview.src = defaultCharacterUrl;
     photoPreview.hidden = false;
     defaultAvatar.hidden = true;
+    updateStartAvailability();
     document.getElementById("photoButtonText").textContent = "Upload your photo";
     document.getElementById("removePhotoButton").hidden = true;
   });

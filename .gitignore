@@ -9,3 +9,4 @@ npm-debug.log*
 /public/default-character.png
 /public/default-soundtrack.mp3
 /public/game-over-dialogue.mp3
+!/public/game-over-dialogue.mp3

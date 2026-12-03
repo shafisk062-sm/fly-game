@@ -270,7 +270,7 @@ function createApp(options = {}) {
     "/admin.css": "public/admin.css",
     "/auth.js": "public/auth.js",
     "/audio/bg-music.mp3": "public/audio/bg-music.mp3",
-    "/default-character.png": "public/default-character.png",
+    "/images/default-player.webp": "public/images/default-player.webp",
     "/default-soundtrack.mp3": "public/default-soundtrack.mp3",
     "/game-over-dialogue.mp3": "public/game-over-dialogue.mp3"
   };
