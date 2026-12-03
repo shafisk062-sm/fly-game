@@ -30,6 +30,12 @@ The app creates a `users` collection containing each user's name, normalized uni
 
 Keep `.env` private; it is git-ignored. Never send database or SMTP credentials through chat. In production, set `NODE_ENV=production`, serve the site over HTTPS, and set `BASE_URL` to its public HTTPS origin. If TLS terminates at a trusted reverse proxy, set `TRUST_PROXY=1`.
 
+## Deploy to Vercel
+
+This repository exports the Express app from `index.js` for Vercel's Express runtime. Static browser assets live in `public/`; authenticated game and admin scripts remain served through protected Express routes. Vercel sets `VERCEL_URL` automatically, which is used as the public origin for same-origin checks and password-reset links unless `BASE_URL` is explicitly set.
+
+In the Vercel project settings, add `MONGODB_URI` and `SESSION_SECRET` for Production and Preview (and Development if using `vercel dev`). `SESSION_SECRET` must contain at least 32 characters. Set `ADMIN_EMAILS` if you need an admin account. SMTP variables are optional and only required for password reset email. Ensure your MongoDB Atlas network access allows connections from your Vercel deployment; without a static egress configuration, Atlas IP allowlisting can prevent the function from connecting. Use an Atlas/Vercel networking option appropriate to your plan rather than exposing the database broadly.
+
 ## Authentication and player data
 
 - Registration validates the name, email, password, and confirmation. Email addresses are normalized and protected by a unique MongoDB index.
