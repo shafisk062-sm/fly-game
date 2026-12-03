@@ -46,14 +46,19 @@
   defaultCharacter.src = "default-character.png";
   let photo = defaultCharacter;
   let photoUrl = null;
-  let musicUrl = "";
+  const defaultMusicUrl = "/audio/bg-music.mp3";
+  let musicUrl = defaultMusicUrl;
   let audioContext = null;
   let muted = false;
   let lastTime = 0;
   let elapsed = 0;
   let currentUser = null;
   let bestScore = 0;
+  backgroundMusic.loop = true;
+  backgroundMusic.preload = "auto";
+  backgroundMusic.src = defaultMusicUrl;
   gameOverAudio.preload = "auto";
+  document.getElementById("trackName").textContent = "Default soundtrack";
 
   async function configureDefaultAudio() {
     async function isAvailable(url) {
@@ -66,15 +71,7 @@
       }
     }
 
-    const [musicAvailable, gameOverAvailable] = await Promise.all([
-      isAvailable("default-soundtrack.mp3"),
-      isAvailable("game-over-dialogue.mp3")
-    ]);
-    if (musicAvailable && !musicUrl) {
-      musicUrl = "default-soundtrack.mp3";
-      backgroundMusic.src = musicUrl;
-      document.getElementById("trackName").textContent = "Default soundtrack";
-    }
+    const gameOverAvailable = await isAvailable("game-over-dialogue.mp3");
     if (gameOverAvailable) gameOverAudio.src = "game-over-dialogue.mp3";
     updateMusicControls();
   }
@@ -667,6 +664,10 @@
   backgroundMusic.addEventListener("pause", updateMusicControls);
   backgroundMusic.addEventListener("loadedmetadata", updateMusicControls);
   backgroundMusic.addEventListener("ended", updateMusicControls);
+  backgroundMusic.addEventListener("error", () => {
+    document.getElementById("musicNote").textContent = "The background music could not be loaded.";
+    console.error("Background music failed to load.", backgroundMusic.error);
+  });
   document.getElementById("volumeSlider").addEventListener("input", event => {
     backgroundMusic.volume = Number(event.target.value);
     gameOverAudio.volume = Number(event.target.value);
@@ -691,6 +692,7 @@
     event.currentTarget.textContent = muted ? "×" : "♫";
     event.currentTarget.setAttribute("aria-label", muted ? "Unmute sounds" : "Mute sounds");
     event.currentTarget.title = muted ? "Unmute sounds" : "Mute sounds";
+    if (!muted && state === "playing") playMusic();
   });
 
   canvas.addEventListener("pointerdown", event => {

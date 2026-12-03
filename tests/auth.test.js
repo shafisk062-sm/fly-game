@@ -121,6 +121,12 @@ test("the login page is public but the game script requires an authenticated ses
   assert.equal((await client.get("/game.js")).status, 200);
 });
 
+test("the default background soundtrack is served from its public URL", async () => {
+  const response = await request(server).get("/audio/bg-music.mp3");
+  assert.equal(response.status, 200, response.text);
+  assert.match(response.headers["content-type"], /^audio\/mpeg/);
+});
+
 test("the Vercel app initializes before MongoDB connects", async () => {
   const response = await vercelResponsePromise;
   assert.equal(response.status, 200);
