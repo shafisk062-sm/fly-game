@@ -480,10 +480,25 @@ function createApp(options = {}) {
   return app;
 }
 
+let vercelApp = process.env.MONGODB_URI && process.env.SESSION_SECRET
+  ? createApp()
+  : null;
+const serverlessApp = express();
+serverlessApp.use((req, res, next) => {
+  if (!vercelApp) {
+    try {
+      vercelApp = createApp();
+    } catch (error) {
+      return next(error);
+    }
+  }
+  return vercelApp(req, res, next);
+});
+
 async function startServer() {
   validateConfiguration();
   await ensureDatabaseReady(process.env.MONGODB_URI);
-  const app = createApp();
+  const app = vercelApp || createApp();
   const server = app.listen(port, host, () => {
     console.log(`Photo Fly Challenge is running at ${baseUrl}`);
   });
@@ -497,4 +512,8 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp, startServer, validateConfiguration };
+serverlessApp.createApp = createApp;
+serverlessApp.startServer = startServer;
+serverlessApp.validateConfiguration = validateConfiguration;
+
+module.exports = serverlessApp;

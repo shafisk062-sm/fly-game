@@ -8,7 +8,6 @@ process.env.NODE_ENV = "test";
 const User = require("../models/User");
 const GameHistory = require("../models/GameHistory");
 const PasswordReset = require("../models/PasswordReset");
-const { createApp } = require("../server");
 
 const appOrigin = "http://127.0.0.1:8765";
 const sessionSecret = "test-session-secret-with-at-least-32-characters";
@@ -16,6 +15,8 @@ let mongo;
 let server;
 let testApp;
 let vercelApp;
+let createApp;
+let vercelResponsePromise;
 let lastResetEmail;
 
 function agent() {
@@ -44,7 +45,9 @@ before(async () => {
   process.env.SESSION_SECRET = sessionSecret;
   process.env.BASE_URL = appOrigin;
   process.env.ADMIN_EMAILS = "owner@example.test";
-  vercelApp = require("..");
+  vercelApp = require("../server");
+  createApp = vercelApp.createApp;
+  vercelResponsePromise = request(vercelApp).get("/auth/me").then(response => response);
   await mongoose.connection.asPromise();
   await Promise.all([User.init(), GameHistory.init(), PasswordReset.init()]);
   lastResetEmail = null;
@@ -118,7 +121,7 @@ test("the login page is public but the game script requires an authenticated ses
 });
 
 test("the Vercel app initializes before MongoDB connects", async () => {
-  const response = await request(vercelApp).get("/auth/me");
+  const response = await vercelResponsePromise;
   assert.equal(response.status, 200);
   assert.equal(response.body.user, null);
 });
