@@ -174,11 +174,13 @@ function createApp(options = {}) {
   if (!sessionSecret || Buffer.byteLength(sessionSecret) < 32) {
     throw new Error("SESSION_SECRET must contain at least 32 characters.");
   }
+  const mongoClientPromise = ensureDatabaseReady(mongoUri)
+    .then(() => mongoose.connection.getClient());
   if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use(express.json({ limit: "10kb" }));
   app.use(asyncRoute(async (req, res, next) => {
-    await ensureDatabaseReady(mongoUri);
+    await mongoClientPromise;
     next();
   }));
   app.use(session({
@@ -187,7 +189,7 @@ function createApp(options = {}) {
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-      client: mongoose.connection.getClient(),
+      clientPromise: mongoClientPromise,
       collectionName: "sessions",
       ttl: sessionLifetimeMs / 1000
     }),

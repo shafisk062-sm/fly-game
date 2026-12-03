@@ -15,6 +15,7 @@ const sessionSecret = "test-session-secret-with-at-least-32-characters";
 let mongo;
 let server;
 let testApp;
+let vercelApp;
 let lastResetEmail;
 
 function agent() {
@@ -39,7 +40,12 @@ async function register(client, email, password = "correct horse battery") {
 before(async () => {
   mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   const mongoUri = mongo.getUri("photo-fly-tests");
-  await mongoose.connect(mongoUri);
+  process.env.MONGODB_URI = mongoUri;
+  process.env.SESSION_SECRET = sessionSecret;
+  process.env.BASE_URL = appOrigin;
+  process.env.ADMIN_EMAILS = "owner@example.test";
+  vercelApp = createApp();
+  await mongoose.connection.asPromise();
   await Promise.all([User.init(), GameHistory.init(), PasswordReset.init()]);
   lastResetEmail = null;
   testApp = createApp({
@@ -109,6 +115,12 @@ test("the login page is public but the game script requires an authenticated ses
   const client = agent();
   await register(client, "game-access@example.test");
   assert.equal((await client.get("/game.js")).status, 200);
+});
+
+test("the Vercel app initializes before MongoDB connects", async () => {
+  const response = await request(vercelApp).get("/auth/me");
+  assert.equal(response.status, 200);
+  assert.equal(response.body.user, null);
 });
 
 test("login rejects incorrect passwords, preserves sessions, and logout clears them", async () => {
