@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e8f7ef">
+    <title>Player Admin · Photo Fly Challenge</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/admin.css">
+  </head>
+  <body>
+    <main class="admin-shell">
+      <header class="admin-header">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>PHOTO FLY<span class="brand-dot">.</span></span>
+        </a>
+        <span class="admin-tag">OWNER DASHBOARD</span>
+        <button id="adminLogout" class="admin-logout" type="button">Sign out</button>
+      </header>
+
+      <section class="admin-content">
+        <p class="eyebrow"><span class="eyebrow-line"></span> PRIVATE ADMIN AREA</p>
+        <h1>Player overview</h1>
+        <p class="admin-intro">Account and flight totals across Photo Fly Challenge.</p>
+        <p id="adminMessage" class="admin-message" role="status">Loading player data…</p>
+
+        <div class="admin-summary">
+          <article><span>REGISTERED PLAYERS</span><strong id="totalPlayers">—</strong></article>
+          <article><span>FLIGHTS PLAYED</span><strong id="totalGames">—</strong></article>
+        </div>
+
+        <section class="player-table-card" aria-label="Registered players">
+          <div class="table-heading"><h2>Registered players</h2><span id="playerCount"></span></div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>PLAYER</th><th>GMAIL</th><th>BEST</th><th>GAMES</th><th>REGISTERED</th></tr>
+              </thead>
+              <tbody id="playerRows"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <button id="previousPage" type="button" disabled>← Previous</button>
+            <span id="pageLabel">Page 1</span>
+            <button id="nextPage" type="button" disabled>Next →</button>
+          </div>
+        </section>
+        <a class="back-to-game" href="/">← Back to the game</a>
+      </section>
+    </main>
+    <script src="/admin.js"></script>
+  </body>
+</html>

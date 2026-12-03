@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#c7f5ef">
+    <title>Photo Fly Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="auth-loading" id="authLoading" role="status">Checking your account…</div>
+    <main class="auth-shell" id="authView" hidden>
+      <a class="brand auth-brand" href="/" aria-label="Photo Fly home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>PHOTO FLY<span class="brand-dot">.</span></span>
+      </a>
+      <section class="auth-card" aria-labelledby="authTitle">
+        <p class="eyebrow"><span class="eyebrow-line"></span> YOUR FACE. YOUR FLIGHT.</p>
+        <h1 id="authTitle">Welcome back</h1>
+        <p class="auth-intro" id="authIntro">Sign in to continue your Photo Fly adventure.</p>
+        <form id="loginForm" class="auth-form">
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+          <button class="auth-submit" type="submit">Log in</button>
+          <button class="auth-link" type="button" data-auth-mode="forgot">Forgot password?</button>
+          <p class="auth-switch">New here? <button class="auth-link" type="button" data-auth-mode="register">Create account</button></p>
+        </form>
+
+        <form id="registerForm" class="auth-form" hidden>
+          <label for="registerName">Full name</label>
+          <input id="registerName" name="fullName" type="text" autocomplete="name" maxlength="120" required>
+          <label for="registerEmail">Email address</label>
+          <input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <label for="registerPassword">Password <span>(8 characters minimum)</span></label>
+          <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <label for="registerConfirmPassword">Confirm password</label>
+          <input id="registerConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <button class="auth-submit" type="submit">Create account</button>
+          <p class="auth-switch">Already registered? <button class="auth-link" type="button" data-auth-mode="login">Back to login</button></p>
+        </form>
+
+        <form id="forgotForm" class="auth-form" hidden>
+          <label for="forgotEmail">Email address</label>
+          <input id="forgotEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <button class="auth-submit" type="submit">Send reset link</button>
+          <p class="auth-switch"><button class="auth-link" type="button" data-auth-mode="login">Back to login</button></p>
+        </form>
+
+        <form id="resetForm" class="auth-form" hidden>
+          <label for="resetPassword">New password <span>(8 characters minimum)</span></label>
+          <input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <label for="resetConfirmPassword">Confirm new password</label>
+          <input id="resetConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <button class="auth-submit" type="submit">Reset password</button>
+          <p class="auth-switch"><button class="auth-link" type="button" data-auth-mode="login">Back to login</button></p>
+        </form>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      </section>
+      <p class="auth-footer">Your password is securely hashed and never shown to other players.</p>
+    </main>
+
+    <main class="app-shell" id="gameApp" hidden>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Photo Fly home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>ARCADE<span class="brand-dot">.</span></span>
+        </a>
+        <div class="topbar-note"><span class="status-dot"></span> A little game for your big adventures</div>
+        <button class="sound-toggle icon-button" id="muteButton" type="button" aria-label="Mute sounds" title="Mute sounds">♫</button>
+      </header>
+
+      <section class="layout">
+        <div class="intro">
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR FACE. YOUR FLIGHT.</p>
+          <h1>Photo Fly<br><span>Challenge</span></h1>
+          <p class="intro-copy">A tiny bird's-eye adventure. Pop in a photo, find your rhythm, and see how far you can fly.</p>
+          <div class="personal-best">
+            <div class="best-icon" aria-hidden="true">↗</div>
+            <div><span class="best-label">PERSONAL BEST</span><strong id="bestScore">000</strong></div>
+            <span class="best-caption">your top flight</span>
+          </div>
+          <div class="how-to">
+            <span class="how-to-title">HOW TO FLY</span>
+            <div class="control-hint"><kbd>SPACE</kbd><span>or click / tap to flap</span></div>
+            <div class="control-hint"><span class="pause-symbol">Ⅱ</span><span>pause whenever you need</span></div>
+          </div>
+        </div>
+
+        <section class="game-panel" aria-label="Photo Fly game">
+          <div class="game-topline">
+            <span class="live-label"><span class="status-dot"></span><span id="gameStatus">READY WHEN YOU ARE</span></span>
+            <div class="game-actions">
+              <button class="small-button" id="pauseButton" type="button" disabled><span aria-hidden="true">Ⅱ</span> Pause</button>
+              <button class="icon-button restart-icon" id="restartButton" type="button" aria-label="Restart game" title="Restart">↻</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="gameCanvas" width="480" height="640" aria-label="Game field. Click, tap, or press space to fly." role="img"></canvas>
+            <div class="canvas-overlay" id="homeOverlay">
+              <div class="overlay-card home-card">
+                <div class="avatar-preview" id="avatarPreview">
+                  <span class="default-avatar" aria-hidden="true" hidden>✦</span>
+                  <img id="photoPreview" src="default-character.png" alt="Your character preview">
+                  <span class="preview-spark spark-one">✦</span><span class="preview-spark spark-two">✦</span>
+                </div>
+                <span class="overlay-kicker">MAKE IT YOURS</span>
+                <h2>Ready to take off?</h2>
+                <p>Pick a photo, then flap your way through the clouds.</p>
+                <button class="upload-button" id="photoUploadButton" type="button"><span aria-hidden="true">＋</span> <span id="photoButtonText">Upload your photo</span></button>
+                <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+                <button class="text-button" id="removePhotoButton" type="button" hidden>Remove photo</button>
+                <div class="account-panel" id="accountPanel" hidden>
+                  <span class="account-greeting" id="accountGreeting"></span>
+                </div>
+                <button class="primary-button" id="startButton" type="button" hidden><span>Start game</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+                <div class="start-footnote"><span>✦</span> Your portrait is ready to fly.</div>
+              </div>
+            </div>
+            <div class="canvas-overlay hidden" id="pauseOverlay" aria-live="polite">
+              <div class="overlay-card compact-card">
+                <span class="pause-badge">Ⅱ</span>
+                <span class="overlay-kicker">TAKE YOUR TIME</span>
+                <h2>Flight paused</h2>
+                <p>Your adventure will be right here.</p>
+                <button class="primary-button" id="resumeButton" type="button"><span>Keep flying</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+            <div class="canvas-overlay hidden" id="overOverlay" aria-live="polite">
+              <div class="overlay-card compact-card">
+                <span class="over-badge">✦</span>
+                <span class="overlay-kicker">THAT WAS A GOOD RUN</span>
+                <h2>Flight complete</h2>
+                <p class="final-score">You flew past <strong id="finalScore">0</strong> <span>pipes</span></p>
+                <div class="over-best">PERSONAL BEST <strong id="overBestScore">000</strong></div>
+                <p class="score-save-status" id="scoreSaveStatus" aria-live="polite" hidden></p>
+                <button class="primary-button" id="playAgainButton" type="button"><span>Play again</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+                <div class="secondary-actions"><button class="text-button" id="changePhotoButton" type="button">Change photo</button><span>·</span><button class="text-button" id="homeButton" type="button">Home</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="game-footer"><span><span class="footer-spark">✦</span> FLAP INTO THE GAP</span><span>BEST <strong id="footerBest">000</strong></span></div>
+        </section>
+
+        <aside class="customize-panel">
+          <div class="section-heading"><span class="section-number">01</span><div><h2>Your soundtrack</h2><p>Bring your own good vibes.</p></div></div>
+          <button class="music-upload" id="musicUploadButton" type="button" aria-label="Upload your own song">
+            <span class="music-upload-icon" aria-hidden="true">♫</span>
+            <span><strong>Upload your own song</strong><small>Choose an MP3, WAV or OGG file</small></span>
+            <span class="upload-plus" aria-hidden="true">＋</span>
+          </button>
+          <input id="musicInput" type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg" hidden>
+          <div class="track-row"><span class="track-indicator" id="trackIndicator">♪</span><span class="track-name" id="trackName">No track selected</span><span class="track-time" id="trackTime">—:—</span></div>
+          <div class="audio-controls">
+            <button class="audio-control" id="playMusicButton" type="button" aria-label="Play music" title="Play">▶</button>
+            <button class="audio-control" id="pauseMusicButton" type="button" aria-label="Pause music" title="Pause">Ⅱ</button>
+            <button class="audio-control" id="stopMusicButton" type="button" aria-label="Stop music" title="Stop">■</button>
+            <div class="volume-control"><span aria-hidden="true">⌁</span><input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.55" aria-label="Music volume"></div>
+          </div>
+          <div class="music-note" id="musicNote">Music starts when you take off.</div>
+          <section class="player-dashboard" id="playerDashboard" aria-label="Player dashboard" hidden>
+            <div class="dashboard-player">
+              <img id="playerPicture" alt="" hidden>
+              <span class="dashboard-avatar-fallback" id="dashboardAvatarFallback" aria-hidden="true">✦</span>
+              <div class="dashboard-identity"><strong id="playerName"></strong><span id="playerEmail"></span></div>
+              <button class="text-button" id="signOutButton" type="button">Sign out</button>
+            </div>
+            <div class="dashboard-stats">
+              <div><span>CURRENT</span><strong id="dashboardCurrentScore">0</strong></div>
+              <div><span>PERSONAL BEST</span><strong id="dashboardBestScore">000</strong></div>
+              <div><span>GAMES</span><strong id="dashboardGamesPlayed">0</strong></div>
+            </div>
+            <div class="dashboard-history">
+              <div class="history-heading"><span>RECENT FLIGHTS</span><a id="adminDashboardLink" href="/admin" hidden>Admin ↗</a></div>
+              <ol id="gameHistory"><li class="history-empty">Your game history will appear here.</li></ol>
+            </div>
+          </section>
+          <div class="customize-divider"></div>
+          <div class="mini-tip"><span aria-hidden="true">✧</span><p><strong>A friendly tip</strong> Small, steady flaps are the secret to a long flight.</p></div>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>MADE FOR DAYDREAMERS <span class="footer-heart">♥</span></span><span>TAKE A BREATH. TAKE A FLIGHT.</span></footer>
+      <audio id="backgroundMusic" loop preload="none"></audio>
+    </main>
+    <script src="/auth.js"></script>
+  </body>
+</html>

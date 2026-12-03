@@ -1,0 +1,25 @@
+{
+  "name": "photo-fly-challenge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Photo Fly Challenge with email accounts and MongoDB scores",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-mongo": "^5.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.18.1",
+    "mongoose": "^8.9.5",
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
+    "supertest": "^7.3.2"
+  }
+}

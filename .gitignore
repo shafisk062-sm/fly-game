@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+/default-character.png
+/default-soundtrack.mp3
+/game-over-dialogue.mp3

@@ -1,0 +1,38 @@
+.admin-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.admin-header { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e8f0e9; }
+.admin-tag { color: #769087; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; }
+.admin-logout, .pagination button { padding: 8px 12px; border: 1px solid #dfece4; border-radius: 9px; background: white; color: #587966; cursor: pointer; font-size: 11px; }
+.admin-logout:hover, .pagination button:not(:disabled):hover { border-color: #9dcab2; background: #f7fbf6; }
+.admin-content { padding: 45px 0 70px; }
+.admin-content h1 { margin: 15px 0 8px; font-size: clamp(32px, 5vw, 48px); }
+.admin-intro { margin: 0; color: #7d9287; font-size: 13px; }
+.admin-message { min-height: 18px; margin: 18px 0 8px; color: #82988a; font-size: 11px; }
+.admin-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+.admin-summary article { padding: 19px; border: 1px solid #e1ece4; border-radius: 13px; background: #ffffffc7; }
+.admin-summary span { display: block; color: #82988a; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; }
+.admin-summary strong { display: block; margin-top: 9px; color: #426e52; font-family: var(--mono); font-size: 28px; }
+.player-table-card { overflow: hidden; border: 1px solid #e1ece4; border-radius: 14px; background: white; box-shadow: 0 14px 36px #35644a0b; }
+.table-heading { display: flex; align-items: center; justify-content: space-between; padding: 17px 19px; border-bottom: 1px solid #eaf0e9; }
+.table-heading h2 { margin: 0; font-size: 15px; }
+.table-heading span { color: #92a398; font-size: 10px; }
+.table-scroll { overflow-x: auto; }
+.player-table-card table { width: 100%; border-collapse: collapse; text-align: left; }
+.player-table-card th, .player-table-card td { padding: 13px 15px; border-bottom: 1px solid #edf2eb; white-space: nowrap; }
+.player-table-card th { color: #8a9e90; background: #f9fbf8; font-family: var(--mono); font-size: 8px; font-weight: 400; letter-spacing: .08em; }
+.player-table-card td { color: #637d6c; font-size: 11px; }
+.player-table-card td:nth-child(3), .player-table-card td:nth-child(4) { font-family: var(--mono); }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px; }
+.pagination button { font-size: 10px; }
+.pagination button:disabled { opacity: .45; cursor: not-allowed; }
+.pagination span { color: #87988d; font-family: var(--mono); font-size: 9px; }
+.back-to-game { display: inline-block; margin-top: 20px; color: #62876d; font-size: 11px; text-decoration: none; }
+.back-to-game:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  .admin-shell { width: calc(100% - 32px); }
+  .admin-header { height: 66px; }
+  .admin-tag { font-size: 7px; }
+  .admin-summary { gap: 9px; }
+  .admin-summary article { padding: 14px; }
+  .admin-summary span { font-size: 7px; }
+  .admin-summary strong { font-size: 23px; }
+}
